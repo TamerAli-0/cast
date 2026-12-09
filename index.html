@@ -17,18 +17,18 @@
 
   <section class="hero" aria-labelledby="title">
     <h1 id="title">Watch on this screen</h1>
-    <p class="lead">Type the code from AirCast on your phone.</p>
+    <p class="lead" id="lead">Type the code from AirCast on your phone.</p>
+
+    <div id="phones" class="phones" hidden></div>
 
     <form id="go" class="entry" autocomplete="off" novalidate>
       <label class="sr" for="code">Code from your phone</label>
       <input id="code" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="12"
              placeholder="000 000" spellcheck="false" autofocus aria-describedby="hint problem">
-      <button type="submit" id="open">Connect</button>
     </form>
     <p id="problem" class="problem" role="alert"></p>
     <p id="hint" class="hint">On your phone: Devices, then Cast to a web browser.</p>
 
-    <button type="button" id="again" class="again" hidden></button>
   </section>
 
   <ol class="steps" aria-label="How it works">

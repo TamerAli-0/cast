@@ -2,19 +2,38 @@
   var form = document.getElementById("go");
   var input = document.getElementById("code");
   var problem = document.getElementById("problem");
-  var again = document.getElementById("again");
-  var button = document.getElementById("open");
-  var KEY = "aircast.lastCode";
+  var title = document.getElementById("title");
+  var lead = document.getElementById("lead");
+  var list = document.getElementById("phones");
+  var KEY = "aircast.phones";
+  var OLD_KEY = "aircast.lastCode";
+  var KEEP = 3;
 
-  function remembered() {
-    try { return localStorage.getItem(KEY); } catch (e) { return null; }
+  function load() {
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || "[]");
+      if (!saved.length) {
+        var old = localStorage.getItem(OLD_KEY);
+        if (old) saved = [{ code: old, name: "" }];
+      }
+      return saved.filter(function (p) { return p && LaunchCode.toAddress(p.code); });
+    } catch (e) { return []; }
   }
 
-  function remember(code) {
-    try { localStorage.setItem(KEY, code); } catch (e) {}
+  function remember(code, name) {
+    var saved = load();
+    var known = saved.filter(function (p) { return p.code === code; })[0];
+    var kept = name || (known && known.name) || "";
+    saved = saved.filter(function (p) { return p.code !== code && !(kept && p.name === kept); });
+    saved.unshift({ code: code, name: kept });
+    try {
+      localStorage.setItem(KEY, JSON.stringify(saved.slice(0, KEEP)));
+      localStorage.removeItem(OLD_KEY);
+    } catch (e) {}
   }
 
   function show(message) {
+    problem.classList.remove("going");
     problem.textContent = message;
     input.setAttribute("aria-invalid", message ? "true" : "false");
   }
@@ -33,10 +52,15 @@
     input.focus();
   }
 
+  function go(code, name) {
+    remember(code, name);
+    document.body.classList.add("leaving");
+    location.href = LaunchCode.toAddress(code) + "/tv?join=1";
+  }
+
   function open(code) {
     var digits = LaunchCode.digitsOf(code);
-    var address = LaunchCode.toAddress(digits);
-    if (!address) {
+    if (!LaunchCode.toAddress(digits)) {
       var need = digits ? LaunchCode.lengthFor(digits[0]) : 6;
       if (need && digits.length < need) {
         show("The code has " + need + " digits. Check it on your phone.");
@@ -47,10 +71,42 @@
       return;
     }
     show("");
-    remember(digits);
-    button.textContent = "Connecting…";
-    document.body.classList.add("leaving");
-    location.href = address + "/tv";
+    problem.textContent = "Connecting…";
+    problem.classList.add("going");
+    go(digits, "");
+  }
+
+  var ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>';
+  var ARROW = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+
+  function card(phone) {
+    var button = document.createElement("button");
+    button.type = "button";
+    button.className = "phone";
+    button.innerHTML = '<span class="phone-icon">' + ICON + '</span>' +
+      '<span class="phone-text"><span class="phone-name"></span><span class="phone-note">Tap to connect</span></span>' +
+      '<span class="phone-arrow">' + ARROW + '</span>';
+    button.querySelector(".phone-name").textContent = phone.name || "Your phone";
+    button.addEventListener("click", function () {
+      button.classList.add("going");
+      button.querySelector(".phone-note").textContent = "Connecting…";
+      go(phone.code, phone.name);
+    });
+    return button;
+  }
+
+  function listPhones() {
+    var saved = load();
+    if (!saved.length) return;
+    saved.forEach(function (phone) { list.appendChild(card(phone)); });
+    list.hidden = false;
+    lead.textContent = saved.length === 1 ? "Pick your phone to connect." : "Pick a phone to connect.";
+    var or = document.createElement("p");
+    or.className = "or";
+    or.textContent = "Or type a new code from AirCast";
+    list.insertAdjacentElement("afterend", or);
+    input.removeAttribute("autofocus");
+    list.querySelector(".phone").focus();
   }
 
   input.addEventListener("input", function () {
@@ -70,16 +126,16 @@
     open(input.value);
   });
 
-  var last = remembered();
-  if (last && LaunchCode.toAddress(last)) {
-    again.hidden = false;
-    again.textContent = "Open " + LaunchCode.spaced(last) + " again";
-    again.addEventListener("click", function () { open(last); });
-  }
-
-  var given = new URLSearchParams(location.search).get("c") || location.hash.replace(/^#/, "");
-  if (given) {
-    input.value = LaunchCode.spaced(given);
-    if (LaunchCode.toAddress(given)) open(given);
+  var query = new URLSearchParams(location.search);
+  var given = LaunchCode.digitsOf(query.get("c") || location.hash.replace(/^#/, ""));
+  var name = (query.get("n") || "").trim().slice(0, 48);
+  if (given && LaunchCode.toAddress(given)) {
+    document.body.classList.add("arriving");
+    title.textContent = "Connecting to " + (name || "your phone") + "…";
+    lead.textContent = "This screen will show up in AirCast.";
+    go(given, name);
+  } else {
+    if (given) wrong();
+    listPhones();
   }
 })();
