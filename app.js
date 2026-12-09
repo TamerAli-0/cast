@@ -54,8 +54,50 @@
 
   function go(code, name) {
     remember(code, name);
+    var address = LaunchCode.toAddress(code);
     document.body.classList.add("leaving");
-    location.href = LaunchCode.toAddress(code) + "/tv?join=1";
+    note("If your browser asks, allow it to reach devices on your network.");
+    play(address, code).catch(function () {
+      location.href = address + "/tv?join=1";
+    });
+  }
+
+  function note(text) {
+    problem.textContent = text;
+    problem.classList.add("going");
+  }
+
+  function fromPhone(url) {
+    return fetch(url, { targetAddressSpace: "local", cache: "no-store" }).then(function (response) {
+      if (!response.ok) throw new Error("status " + response.status);
+      return response.text();
+    });
+  }
+
+  function play(address, code) {
+    return Promise.all([fromPhone(address + "/tv"), fromPhone(address + "/web.css"), fromPhone(address + "/tv.js")])
+      .then(function (parts) {
+        var page = new DOMParser().parseFromString(parts[0], "text/html");
+        Array.prototype.forEach.call(document.querySelectorAll('link[rel="stylesheet"], style'), function (old) { old.remove(); });
+        var look = document.createElement("style");
+        look.textContent = parts[1].replace(/url\("\/fonts\//g, 'url("fonts/');
+        document.head.appendChild(look);
+        Array.prototype.forEach.call(page.head.querySelectorAll("style"), function (style) {
+          document.head.appendChild(style.cloneNode(true));
+        });
+        Array.prototype.forEach.call(page.body.querySelectorAll("script"), function (script) { script.remove(); });
+        Array.prototype.forEach.call(page.body.querySelectorAll('img[src^="/"]'), function (img) {
+          img.setAttribute("src", img.getAttribute("src").slice(1));
+        });
+        document.title = page.title || document.title;
+        document.body.className = "";
+        document.body.innerHTML = page.body.innerHTML;
+        history.replaceState(null, "", location.pathname + "?c=" + code + "&join=1");
+        window.AIRCAST_BASE = address;
+        var player = document.createElement("script");
+        player.textContent = parts[2];
+        document.body.appendChild(player);
+      });
   }
 
   function open(code) {
@@ -71,8 +113,6 @@
       return;
     }
     show("");
-    problem.textContent = "Connecting…";
-    problem.classList.add("going");
     go(digits, "");
   }
 
