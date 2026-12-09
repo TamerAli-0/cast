@@ -48,7 +48,7 @@
     }
     show("");
     remember(digits);
-    button.textContent = "Opening…";
+    button.textContent = "Connecting…";
     document.body.classList.add("leaving");
     location.href = address + "/tv";
   }
