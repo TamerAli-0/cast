@@ -4,15 +4,15 @@
 @font-face { font-family: "AirMono"; src: url("fonts/mono-500.ttf"); font-weight: 500; font-display: swap; }
 
 :root {
-  --ground: #11120a;
-  --card: #1b1d10;
-  --high: #26291a;
-  --edge: #3a3e2a;
-  --ink: #f6f3e8;
-  --ink-soft: #a7a68e;
-  --accent: #ffa07a;
-  --on-accent: #1a0f09;
-  --danger: #f08a97;
+  --ground: #0a0b10;
+  --card: #12151c;
+  --high: #1a1e27;
+  --edge: #2d3341;
+  --ink: #eef3f7;
+  --ink-soft: #8e9aa9;
+  --accent: #00e5ff;
+  --on-accent: #00262c;
+  --danger: #ff8593;
   --margin: clamp(24px, 6vw, 140px);
   color-scheme: dark;
 }
@@ -41,10 +41,15 @@ body {
 
 .brand {
   grid-area: brand;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   font-weight: 600;
-  font-size: 22px;
+  font-size: 24px;
   letter-spacing: -0.01em;
 }
+.brand img { display: block; }
+.brand b { font-weight: 600; color: var(--accent); }
 
 .hero {
   grid-area: hero;
@@ -88,7 +93,7 @@ h1 {
   caret-color: var(--accent);
   transition: border-color 160ms ease;
 }
-#code::placeholder { color: #3d4030; }
+#code::placeholder { color: #2b303d; }
 #code:focus { outline: none; border-bottom-color: var(--accent); }
 #code[aria-invalid="true"] { border-bottom-color: var(--danger); }
 
@@ -184,3 +189,10 @@ body.leaving .frame { opacity: 0.5; transition: opacity 200ms ease; }
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+#code.shake { animation: shake 360ms cubic-bezier(.36,.07,.19,.97); }
+@keyframes shake {
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+@media (prefers-reduced-motion: reduce) { #code.shake { animation: none; } }

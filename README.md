@@ -4,7 +4,7 @@ The page a TV or computer opens to become an AirCast screen. Live at https://tam
 
 ## How it works
 
-AirCast's phone app runs a small player on the home Wi-Fi ("AirCast on your Wi-Fi" in its settings) and shows a short code. This page turns that code back into the phone's Wi-Fi address and opens the player there. The video goes straight from the phone to the screen over the home network; nothing passes through this site, and there is no server behind it.
+AirCast's phone app runs a small player on the home Wi-Fi (Devices, then "Cast to a web browser") and shows a short code with a check digit, so a mistyped code is caught before anything opens. This page turns that code back into the phone's Wi-Fi address and opens the player there. The video goes straight from the phone to the screen over the home network; nothing passes through this site, and there is no server behind it.
 
 The code carries the address itself:
 

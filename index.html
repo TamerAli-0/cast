@@ -5,14 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AirCast · Watch on this screen</title>
 <meta name="description" content="Turn this TV or computer into an AirCast screen. Type the code from AirCast on your phone.">
-<meta name="theme-color" content="#11120a">
+<meta name="theme-color" content="#0a0b10">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <meta property="og:title" content="AirCast · Watch on this screen">
 <meta property="og:description" content="Type the code from AirCast on your phone to watch here.">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <main class="frame">
-  <header class="brand">AirCast</header>
+  <header class="brand"><img src="logo.svg" alt="" width="44" height="44"><span>Air<b>Cast</b></span></header>
 
   <section class="hero" aria-labelledby="title">
     <h1 id="title">Watch on this screen</h1>
@@ -20,19 +21,19 @@
 
     <form id="go" class="entry" autocomplete="off" novalidate>
       <label class="sr" for="code">Code from your phone</label>
-      <input id="code" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="11"
+      <input id="code" name="code" inputmode="numeric" pattern="[0-9 ]*" maxlength="12"
              placeholder="000 000" spellcheck="false" autofocus aria-describedby="hint problem">
       <button type="submit" id="open">Open player</button>
     </form>
     <p id="problem" class="problem" role="alert"></p>
-    <p id="hint" class="hint">On your phone: Settings, then AirCast on your Wi-Fi.</p>
+    <p id="hint" class="hint">On your phone: Devices, then Cast to a web browser.</p>
 
     <button type="button" id="again" class="again" hidden></button>
   </section>
 
   <ol class="steps" aria-label="How it works">
     <li><span class="num">1</span><span>Phone and this screen on the same Wi-Fi.</span></li>
-    <li><span class="num">2</span><span>Turn on AirCast on your Wi-Fi in AirCast's settings.</span></li>
+    <li><span class="num">2</span><span>In AirCast, open Devices and tap Cast to a web browser.</span></li>
     <li><span class="num">3</span><span>Type the code here. This screen shows up as a TV in AirCast.</span></li>
   </ol>
 

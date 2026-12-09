@@ -3,6 +3,7 @@
   var input = document.getElementById("code");
   var problem = document.getElementById("problem");
   var again = document.getElementById("again");
+  var button = document.getElementById("open");
   var KEY = "aircast.lastCode";
 
   function remembered() {
@@ -18,27 +19,50 @@
     input.setAttribute("aria-invalid", message ? "true" : "false");
   }
 
+  function fit() {
+    input.style.width = (Math.max(7, input.value.length) * 1.06 + 1) + "ch";
+  }
+
+  function wrong() {
+    input.value = "";
+    fit();
+    show("That code isn't right. Type it again.");
+    input.classList.remove("shake");
+    void input.offsetWidth;
+    input.classList.add("shake");
+    input.focus();
+  }
+
   function open(code) {
-    var digits = String(code).replace(/\D/g, "");
+    var digits = LaunchCode.digitsOf(code);
     var address = LaunchCode.toAddress(digits);
     if (!address) {
-      show(digits.length < 6
-        ? "The code has 6 digits. Check it on your phone."
-        : "That code doesn't look right. Check it on your phone.");
-      input.focus();
+      var need = digits ? LaunchCode.lengthFor(digits[0]) : 6;
+      if (need && digits.length < need) {
+        show("The code has " + need + " digits. Check it on your phone.");
+        input.focus();
+      } else {
+        wrong();
+      }
       return;
     }
     show("");
     remember(digits);
+    button.textContent = "Opening…";
     document.body.classList.add("leaving");
     location.href = address + "/tv";
   }
 
   input.addEventListener("input", function () {
-    var caret = input.selectionStart === input.value.length;
-    input.value = LaunchCode.spaced(input.value).slice(0, 11);
-    if (caret) input.setSelectionRange(input.value.length, input.value.length);
+    var digits = LaunchCode.digitsOf(input.value);
+    var need = digits ? LaunchCode.lengthFor(digits[0]) : null;
     show("");
+    if (digits && need === null) { wrong(); return; }
+    if (need && digits.length > need) digits = digits.slice(0, need);
+    input.value = LaunchCode.spaced(digits);
+    fit();
+    input.setSelectionRange(input.value.length, input.value.length);
+    if (need && digits.length === need) open(digits);
   });
 
   form.addEventListener("submit", function (event) {
