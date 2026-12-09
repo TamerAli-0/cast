@@ -126,6 +126,19 @@
     open(input.value);
   });
 
+  window.addEventListener("pageshow", function (event) {
+    if (!event.persisted) return;
+    document.body.classList.remove("leaving", "arriving");
+    show("");
+    Array.prototype.forEach.call(list.querySelectorAll(".phone.going"), function (card) {
+      card.classList.remove("going");
+      card.querySelector(".phone-note").textContent = "Tap to connect";
+    });
+    if (!list.hidden) return;
+    list.innerHTML = "";
+    listPhones();
+  });
+
   var query = new URLSearchParams(location.search);
   var given = LaunchCode.digitsOf(query.get("c") || location.hash.replace(/^#/, ""));
   var name = (query.get("n") || "").trim().slice(0, 48);
