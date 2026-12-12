@@ -16,7 +16,11 @@
         var old = localStorage.getItem(OLD_KEY);
         if (old) saved = [{ code: old, name: "" }];
       }
-      return saved.filter(function (p) { return p && LaunchCode.toAddress(p.code); });
+      return saved.map(function (p) {
+        if (!p || LaunchCode.toAddress(p.code)) return p;
+        var moved = LaunchCode.fromOldCode(p.code);
+        return moved ? { code: moved, name: p.name || "" } : null;
+      }).filter(function (p) { return p && LaunchCode.toAddress(p.code); });
     } catch (e) { return []; }
   }
 
@@ -39,7 +43,7 @@
   }
 
   function fit() {
-    input.style.width = (Math.max(7, input.value.length) * 1.06 + 1) + "ch";
+    input.style.width = (Math.max(8, input.value.length) * 1.06 + 1) + "ch";
   }
 
   function wrong() {
@@ -102,8 +106,9 @@
 
   function open(code) {
     var digits = LaunchCode.digitsOf(code);
+    if (digits && !LaunchCode.toAddress(digits)) digits = LaunchCode.fromOldCode(digits) || digits;
     if (!LaunchCode.toAddress(digits)) {
-      var need = digits ? LaunchCode.lengthFor(digits[0]) : 6;
+      var need = digits ? LaunchCode.lengthFor(digits[0]) : 7;
       if (need && digits.length < need) {
         show("The code has " + need + " digits. Check it on your phone.");
         input.focus();
